@@ -3,7 +3,12 @@
 -- indefinitely, so changes to scale/size/theme appear to do nothing. The hash is
 -- appended to the source as a comment in the diagram's own language.
 local function key_cache_by_options(renderer_id, comment)
-	local renderer = require("diagram.renderers." .. renderer_id)
+	-- diagram.nvim's integrations require renderers by slash path, which Lua
+	-- caches separately from the dotted name, so each spelling would otherwise
+	-- be a distinct module instance. Patch the instance diagram.nvim uses and
+	-- alias the dotted name to it so <leader>KO shares the same wrapper.
+	local renderer = require("diagram/renderers/" .. renderer_id)
+	package.loaded["diagram.renderers." .. renderer_id] = renderer
 	local render = renderer.render
 	renderer.render = function(source, renderer_opts)
 		-- Copied because the D2 renderer writes its default format back into the
