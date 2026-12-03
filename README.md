@@ -7,12 +7,12 @@ Work covered by this setup:
 - **Backend**: Python, C, Java, Go, Rust — each with LSP, formatting, and debugging
 - **Frontend**: JavaScript, TypeScript, React (JSX/TSX), HTML/CSS — including Chrome/Node debugging
 - **Documentation**: Markdown (rendered in-buffer, browser preview, markdownlint) and LaTeX (VimTeX + Skim, texlab + LTeX+ LSP, latexindent)
-- **Jupyter notebooks**: `.ipynb` opened as markdown (jupytext), cells executed on a Jupyter kernel with inline outputs and images (molten-nvim), LSP inside cells (quarto-nvim + otter.nvim) — see [Jupyter Notebooks](#jupyter-notebooks)
+- **Jupyter notebooks**: `.ipynb` opened as markdown (jupytext), cells executed on a Jupyter kernel with inline outputs and images (molten-nvim), LSP inside cells (quarto-nvim + otter.nvim), tied together by the local **notebook** plugin — see [Jupyter Notebooks](#jupyter-notebooks)
 - **Extras**: REST client (Kulala), test runner (neotest), sessions (persistence), project-wide search & replace (grug-far), Git tooling (gitsigns, fugitive, diffview, gitgraph, snacks gh/lazygit), AI CLI integration (sidekick.nvim), multi-agent task orchestration (local **aiswarm** plugin: tmux-backed worker agents driven from a persistent Neovim workspace), open-in-external-app (local openexternal plugin)
 
 Leader key: **`<Space>`**. Local leader: **`,`** (used by VimTeX). Press `<Space>` and pause — **which-key** shows every group.
 
-Startup is fully lazy-loaded: ~58 ms with 13 of 64 plugins loaded at startup (measured; the rest load on demand).
+Startup is fully lazy-loaded: ~58 ms with 15 of 69 plugins loaded at startup (measured; the rest load on demand).
 
 ---
 
@@ -172,6 +172,7 @@ Names as they appear in `lazy-lock.json`. Support libraries (`plenary.nvim`, `nu
 | `vim-tmux-navigator`                                             | `<C-h/j/k/l>` and `<C-\>` navigate seamlessly across nvim splits **and** tmux panes.                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **floatterm** (local, `lua/myPlugins/floatterm/`)                | Hand-written floating terminal: `:FloatTerm` / `<leader>te` toggles a 90%×90% float; shell session persists across toggles.                                                                                                                                                                                                                                                                                                                                                                                  |
 | **openexternal** (local, `lua/myPlugins/openexternal/`)          | Hand-written, macOS-only: opens the current buffer — or the entry under the cursor in nvim-tree / neo-tree / oil / mini.files / netrw — in an external app. `:OpenIn code\|skim\|preview\|default\|finder` plus `<leader>o*` keymaps (see below). For PDF-producing sources (LaTeX, Markdown, Typst, …) it hands Skim/Preview the **compiled PDF** (vimtex output path when available, else searches `build/`, `out/`, `target/`, …). VS Code opens at the cursor position when the `code` CLI is installed. |
+| **notebook** (local, `lua/myPlugins/notebook/`)                  | Hand-written Jupyter glue; its spec and the jupytext/molten/quarto specs all live in `lua/plugins/notebook.lua`. Detects `.ipynb` buffers (`vim.b.notebook`) and fires `User NotebookOpen` to lazy-load molten/quarto; kernel picker/switch/auto-init, `<leader>kk` registers `$VIRTUAL_ENV` as a kernel; new cells/notebooks (`:NewNotebook`); buffer-local `<leader>k*` maps and `]j [j ij aj` cell text objects. Not lazy-loaded (one autocmd). See [Jupyter Notebooks](#jupyter-notebooks). |
 
 ### LSP / Completion / Formatting / Diagnostics
 
