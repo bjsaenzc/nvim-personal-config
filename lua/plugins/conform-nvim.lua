@@ -41,6 +41,11 @@ return {
 			if vim.bo[bufnr].filetype == "go" then
 				return nil
 			end
+			-- Jupyter notebooks (markdown via jupytext.nvim): prettierd/markdownlint
+			-- must not rewrite cells on the way back to .ipynb.
+			if vim.b[bufnr].notebook then
+				return nil
+			end
 			return { timeout_ms = 1000, lsp_format = "fallback" }
 		end,
 	},

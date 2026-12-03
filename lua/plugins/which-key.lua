@@ -18,6 +18,7 @@ return {
       { "<leader>h", group = "Harpoon" },
       { "<leader>H", group = "Git hunks" },
       { "<leader>j", group = "Format" },
+      { "<leader>k", group = "Kernel / notebook (molten)" },
       { "<leader>m", group = "Markdown" },
       { "<leader>n", group = "Tests (neotest)" },
       { "<leader>N", group = "npm (package.json)" },
