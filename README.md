@@ -7,6 +7,7 @@ Work covered by this setup:
 - **Backend**: Python, C, Java, Go, Rust — each with LSP, formatting, and debugging
 - **Frontend**: JavaScript, TypeScript, React (JSX/TSX), HTML/CSS — including Chrome/Node debugging
 - **Documentation**: Markdown (rendered in-buffer, browser preview, markdownlint) and LaTeX (VimTeX + Skim, texlab + LTeX+ LSP, latexindent)
+- **Jupyter notebooks**: `.ipynb` opened as markdown (jupytext), cells executed on a Jupyter kernel with inline outputs and images (molten-nvim), LSP inside cells (quarto-nvim + otter.nvim) — see [Jupyter Notebooks](#jupyter-notebooks)
 - **Extras**: REST client (Kulala), test runner (neotest), sessions (persistence), project-wide search & replace (grug-far), Git tooling (gitsigns, fugitive, diffview, gitgraph, snacks gh/lazygit), AI CLI integration (sidekick.nvim), multi-agent task orchestration (local **aiswarm** plugin: tmux-backed worker agents driven from a persistent Neovim workspace), open-in-external-app (local openexternal plugin)
 
 Leader key: **`<Space>`**. Local leader: **`,`** (used by VimTeX). Press `<Space>` and pause — **which-key** shows every group.
@@ -35,6 +36,8 @@ Startup is fully lazy-loaded: ~58 ms with 13 of 64 plugins loaded at startup (me
 | **D2 (`d2`)**                                                      | diagram.nvim D2 rendering (macOS: `brew install d2`)                                                                                            |
 | **tmux ≥ 3.3**                                                     | Seamless `<C-h/j/k/l>` pane navigation, image passthrough — see [Terminal Stack](#terminal-stack-ghostty--tmux); aiswarm scheduler + worker sessions |
 | **jq** + **GNU coreutils `timeout`**                               | aiswarm launcher (`bin/aiswarm`): jq for the launcher and legacy v2 boards; GNU `timeout` only for legacy v2 boards (macOS: `brew install coreutils`) |
+| **uv** + the provider venv `~/.venvs/nvim` (`sh utils/jupyter/bootstrap-provider.sh`) | Neovim's python3 provider: molten-nvim (pynvim, jupyter_client, nbformat, pillow, cairosvg) and the `jupytext` CLI. Isolated from project venvs. |
+| **ipykernel inside each project venv** (`uv add --dev ipykernel`)  | `<leader>kk` registers the active `$VIRTUAL_ENV` as a Jupyter kernel so notebooks import project dependencies                                  |
 | **cursor-agent / claude CLI** (optional)                           | sidekick.nvim AI tools; aiswarm providers (`claude`, `codex`, `gemini`, `aider` — the `mock` provider needs none)               |
 
 **Everything else installs itself.** Two Mason mechanisms guarantee binaries on a fresh machine:
@@ -79,6 +82,9 @@ To add a plugin: drop a new spec file in `lua/plugins/`. To retire one: delete t
 │   ├── es.utf-8.spl                # Spanish spell dictionary
 │   └── es.utf-8.sug
 ├── utils/
+│   ├── jupyter/
+│   │   ├── bootstrap-provider.sh   # Creates ~/.venvs/nvim (python3 provider for molten + jupytext)
+│   │   └── README.md               # Jupyter notebooks: setup, workflow examples, kernels, troubleshooting
 │   └── tmux/
 │       ├── tmux.conf               # Ghostty + tmux + Neovim settings and keybindings
 │       └── README.md               # tmux installation, shortcuts, and customization
@@ -97,6 +103,12 @@ To add a plugin: drop a new spec file in `lua/plugins/`. To retire one: delete t
     ├── myPlugins/
     │   ├── floatterm/lua/floatterm.lua       # Hand-written local plugin: floating terminal
     │   ├── openexternal/lua/openexternal.lua # Hand-written local plugin: open in external macOS apps
+    │   ├── notebook/                         # Hand-written local plugin: Jupyter glue (specs in lua/plugins/notebook.lua)
+    │   │   ├── lua/notebook/init.lua         # setup(): python provider, .ipynb detection → User NotebookOpen, :NewNotebook; setup_molten()
+    │   │   ├── lua/notebook/kernel.lua       # Kernel picker / switch / register $VIRTUAL_ENV / auto-init
+    │   │   ├── lua/notebook/cells.lua        # New code/markdown cells, new .ipynb files
+    │   │   ├── lua/notebook/keymaps.lua      # Buffer-local <leader>k* maps, ]j [j ij aj
+    │   │   └── after/queries/markdown/textobjects.scm # Notebook cells as treesitter text objects
     │   ├── aiswarm.nvim/                     # Hand-written local plugin: multi-agent orchestrator (tmux + board)
     │   │   ├── bin/aiswarm                   # Bash launcher: v2 boards served in Bash, v3 boards handed to the Lua runtime
     │   │   ├── bin/aiswarm-push, -progress    # Push hook and the worker progress helper
@@ -217,6 +229,9 @@ Language configs: **Python** (debugpy; Flask, FastAPI/uvicorn, current file, ven
 | `diagram.nvim`                                                   | Mermaid and D2 diagrams in Markdown via image.nvim, **rendered on demand**: in-buffer auto-render is disabled (`events.render_buffer = {}`; renders clear on `BufLeave`), and `<leader>KK` opens the diagram under the cursor **in a new tab**. Mermaid renderer: dark theme, transparent background, 1600×1200. D2 renderer: Dark Mauve theme (200), scale 1.                                    |
 | `package-info.nvim` (+ `nui.nvim`)                               | Inline dependency versions in `package.json`. `<leader>Ns` show, `<leader>Nu` update, `<leader>Nd` delete, `<leader>Ni` install, `<leader>Nc` change version.                                                                                                                                                                                                                                     |
 | `kulala.nvim`                                                    | REST client for `.http`/`.rest` files. Default maps disabled; custom `<leader>R…` set.                                                                                                                                                                                                                                                                                                            |
+| `jupytext.nvim` (goerz)                                          | Opens `.ipynb` as a **markdown** buffer (`jupytext --to md`) and writes it back with `--update`, so outputs, execution counts and metadata in the `.ipynb` survive saves. Not lazy-loaded (owns `BufReadCmd *.ipynb`). Uses the provider venv's `jupytext`.                                                                                                                                       |
+| `molten-nvim`                                                    | Runs cells on a Jupyter kernel (pynvim remote plugin; `build = :UpdateRemotePlugins`). Outputs inline as virtual lines under the cell, images via image.nvim, float via `<leader>ko`. Loads on the `User NotebookOpen` event or in python buffers. **No `cmd` trigger on purpose** (it would delete the manifest's `:MoltenInit`).                                                                    |
+| `quarto-nvim` + `otter.nvim`                                     | LSP inside code cells: otter mirrors each ```` ```python ```` fence into a hidden buffer, attaches basedpyright + ruff there and proxies completion/hover/diagnostics/goto back. Also the cell runner behind `<leader>kr/ka/kA`. quarto CLI not required.                                                                                                                                             |
 
 ### AI
 
@@ -355,6 +370,29 @@ For LaTeX/Markdown/Typst-style sources, `<leader>os`/`<leader>op` open the **com
 | `<leader>KK` | Render the Mermaid/D2 diagram under the cursor and open it in a new tab (auto-render in-buffer is disabled)                 |
 | `<leader>KO` | Render the Mermaid/D2 diagram under the cursor as a high-quality PNG (Mermaid: 4×, 2400×1800 viewport; D2: scale 2) and open it in the system viewer |
 
+### Jupyter notebooks (buffer-local in `.ipynb` buffers — `lua/myPlugins/notebook/lua/notebook/keymaps.lua`)
+
+| Key                          | Action                                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| `<leader>ki` / `<leader>ks`  | Init kernel (picker over registered kernelspecs) / switch kernel (outputs kept)                 |
+| `<leader>kk`                 | Register the active `$VIRTUAL_ENV` as a kernel (`python -m ipykernel install --user`)            |
+| `<leader>kR` / `<leader>kX`  | Restart kernel / restart **and clear outputs**                                                   |
+| `<leader>kx` / `<leader>kq`  | Interrupt / shutdown kernel                                                                       |
+| `<leader>kI`                 | Kernel info (`:MoltenInfo`)                                                                       |
+| `<leader>kr`                 | **Run cell** under the cursor (visual mode: run selection)                                        |
+| `<leader>kl`                 | Run current line                                                                                  |
+| `<leader>ka` / `<leader>kA`  | Run all cells above / run all cells                                                               |
+| `<leader>kj`                 | Run cell and jump to the next one                                                                 |
+| `<leader>ko` / `<leader>kh`  | Enter the output window (scroll/copy) / hide it                                                   |
+| `<leader>kd`                 | Delete this cell's output                                                                          |
+| `<leader>kc` / `<leader>km`  | New code cell / new markdown cell below the current one                                           |
+| `<leader>ke` / `<leader>kE`  | Export outputs to the `.ipynb` now / import outputs stored in the `.ipynb`                        |
+| `]j` / `[j`                  | Next / previous cell                                                                               |
+| `ij` / `aj`                  | Text objects: cell code / whole fence (`vij`, `daj`, `yij`, …)                                    |
+| `<leader>kn` (global)        | New notebook: prompts for a path (`:NewNotebook {path}` does the same)                            |
+
+Opening a notebook auto-selects its kernel: the `.ipynb` `kernelspec.name` if registered, else the active `$VIRTUAL_ENV` (if registered with `<leader>kk`), else the picker; stored outputs are then imported so nothing has to re-run. Disable with `let g:notebook_auto_init = 0`.
+
 ### LaTeX (buffer-local in `.tex` files — `ftplugin/tex.lua`)
 
 | Key                         | Action                                              |
@@ -407,6 +445,7 @@ Lowercase `<leader>a` still belongs to Sidekick and `<leader>H` to Git hunks; ai
 | **Rust**            | rust-analyzer via **rustaceanvim v6**                      | rust-analyzer on save                                 | clippy on save                                        | codelldb (auto-discovered): `<leader>dr` debuggables | —                       |
 | **JS / TS / React** | `vtsls` (inlay hints) + `eslint` (fix-all on save) + emmet | prettierd/prettier on save                            | eslint                                                | vscode-js-debug: node file / attach / Chrome         | neotest-jest            |
 | **Lua**             | `lua_ls` + lazydev                                         | `stylua`                                              | lua_ls                                                | —                                                    | —                       |
+| **Jupyter (.ipynb)** | basedpyright + ruff inside cells (otter.nvim)             | ruff via LSP (`<leader>gf`); conform is **off** in notebooks | ruff diagnostics per cell on save                     | —                                                    | molten: run cell/line/selection/all on any registered kernel; images inline |
 | **Markdown**        | `marksman` + `ltex_plus` (grammar)                         | prettierd, then markdownlint `--fix` on save          | markdownlint                                          | —                                                    | —                       |
 | **LaTeX**           | `texlab` (labels/citations/refs) + `ltex_plus` (grammar)   | `latexindent` via conform; latexmk continuous compile | ltex grammar diagnostics + VimTeX quickfix (filtered) | —                                                    | —                       |
 | **XML**             | `lemminx`                                                  | —                                                     | —                                                     | —                                                    | —                       |
@@ -456,7 +495,7 @@ theme = "3024 Night"
 shell-integration = "zsh"
 ```
 
-Ghostty implements the kitty graphics protocol, which is why `image.nvim` uses `backend = "kitty"`.
+Ghostty implements the kitty graphics protocol, which is why `image.nvim` uses `backend = "kitty"`. Notebook image outputs (molten-nvim) travel the same path: image.nvim → tmux passthrough → Ghostty.
 
 ---
 
@@ -561,6 +600,34 @@ require("aiswarm").setup({
 - Native provider events, an interactive input channel and delivery into a named orchestrator runtime are **not implemented** (plan tasks SDD-101–107); the generic telemetry, the `stream`/`ack` subscription, briefings and copy/export are what ships.
 - Real-terminal validation was recorded on macOS only; see `docs/aiswarm-evidence/`.
 
+## Jupyter Notebooks
+
+**Full guide with examples: [utils/jupyter/README.md](utils/jupyter/README.md)** (setup, everyday workflow, kernels and virtual environments, troubleshooting). Design and task plan: [`specs/SDD_JUPYTER_NOTEBOOKS.md`](specs/SDD_JUPYTER_NOTEBOOKS.md), [`specs/SDD_JUPYTER_PLAN.md`](specs/SDD_JUPYTER_PLAN.md).
+
+### Setup (once per machine)
+
+```sh
+sh utils/jupyter/bootstrap-provider.sh        # ~/.venvs/nvim: pynvim, jupyter_client, ipykernel, nbformat, pillow, cairosvg, jupytext
+nvim --headless "+Lazy! sync" +qa            # installs the plugins and runs :UpdateRemotePlugins
+nvim "+checkhealth molten vim.provider"      # everything OK except the optional pnglatex/plotly/kaleido/pyperclip
+```
+
+**Per project**: `uv add --dev ipykernel` (or `pip install ipykernel`), activate the venv, open any notebook and press `<leader>kk`. From then on notebooks whose `kernelspec.name` matches — or any notebook opened with that venv active — start on that kernel automatically.
+
+**Workflow**: `nvim analysis.ipynb` → the kernel starts and stored outputs appear → move between cells with `]j`/`[j`, run with `<leader>kr` (or `<leader>kj` to run and advance), add cells with `<leader>kc`/`<leader>km`, `:w` writes the `.ipynb` (outputs included). `:NewNotebook path/name` creates an empty notebook.
+
+### Flow of a notebook buffer
+
+```text
+foo.ipynb ──jupytext --to md──▶ markdown buffer (name foo.ipynb, vim.b.notebook = true)
+   ▲                                │ treesitter markdown + python injection → highlighting, render-markdown
+   │                                │ otter.nvim → hidden .py buffer → basedpyright + ruff → LSP in cells
+   └──jupytext --update──:w─────────┤ MoltenExportOutput! (when a kernel is attached)
+                                    ▼
+                          molten-nvim ◀─ZMQ─▶ ipykernel (provider `python3` or a registered project venv)
+                                    │ text → virtual lines under the fence · images → image.nvim → tmux → Ghostty
+```
+
 ## Markdown Spell-check Languages
 
 Markdown buffers configure Neovim's built-in spell checker with English and Spanish (`en_us,es`), but spell is **off by default** so misspelling underlines don't interrupt reading — toggle it with `<leader>ms` (keymap lives in `lua/plugins/nvim-rendermarkdown.lua`; the `spelllang` dictionaries in `ftplugin/markdown.lua`). Spanish is included in this repository under `spell/`; Neovim supplies the English fallback dictionary (`en`) from its runtime. When enabled, misspellings are underlined and `z=` shows replacement suggestions.
@@ -600,6 +667,12 @@ This affects only Neovim's spelling highlights and `z=` suggestions. `ltex_plus`
 - **Prefix conventions**: `<leader>h*` harpoon vs `<leader>H*` git hunks (aiswarm lives under `<leader>A*`); `<leader>n*` tests vs `<leader>N*` package.json — capitals disambiguate deliberately.
 - **VimTeX owns tex highlighting**: the treesitter FileType autocmd returns early for `latex`/`bibtex`. If LaTeX highlighting ever looks broken, check that no stray `latex.so` parser is being picked up (`:lua =vim.api.nvim_get_runtime_file('parser/latex*', true)` should be empty) — see the migration section below.
 - **VimTeX on nightly builds**: its version gate wants stable ≥ 0.12.4 and rejects `0.x-dev` nightlies (silently disabling _everything_ — no commands, no maps, no syntax). The spec sets `vim.g.vimtex_version_check = 0` to bypass it.
+- **Notebooks: run `:UpdateRemotePlugins` after molten updates** (lazy's `build` hook does it on install/update). If `:MoltenInit` says "Not an editor command", the manifest at `~/.local/share/nvim/rplugin.vim` is stale — or someone re-added a `cmd =` trigger to the molten spec.
+- **Notebooks: formatters are off** — conform's `format_on_save` returns early when `vim.b.notebook` is set, so prettierd/markdownlint never rewrite cells. Format a cell's Python with `<leader>gf` (ruff through otter).
+- **Notebook saves are synchronous** (`async_write = false`, ~0.3 s: the jupytext CLI runs on every `:w`) so that the export-on-save below sees the finished file; outputs export only while a kernel is attached (`MoltenExportOutput!`, ~0.5 s on big notebooks) — `let g:notebook_export_on_save = 0` to skip it and use `<leader>ke` manually.
+- **Notebooks are markdown buffers**: `ftplugin/markdown.lua` applies (`j`/`k` on wrapped lines, spell dictionaries), render-markdown renders headings/fences, and the jupytext YAML header at the top is part of the file — leave it alone.
+- **Kernels are per venv**: the provider venv's `python3` kernel sees only the standard library; register each project's venv once with `<leader>kk` (needs `ipykernel` in that venv). Kernelspecs live in `~/Library/Jupyter/kernels/`; remove with `~/.venvs/nvim/bin/jupyter kernelspec remove <name>`.
+- **Provider venv is pinned to Python 3.12** (`NVIM_PY_VERSION=3.13 sh utils/jupyter/bootstrap-provider.sh` to change); it is never the kernel for real work.
 - **ltex_plus is slow to attach** (~10 s, Java) — grammar diagnostics appear a moment after texlab/marksman. Its filetypes are trimmed to `tex`/`plaintex`/`bib`/`markdown`; it no longer grabs gitcommit/html/text buffers. Language is `en-US` (change in `nvim-lspconfig.lua` for Spanish or per-project).
 
 ---
