@@ -75,6 +75,33 @@ end
 -- exists, so attach it now and let the autocmd handle every later notebook.
 function M.setup_molten()
   local kernel = require("notebook.kernel")
+  -- molten 1.9.2's remove_comments relies on `metadata[1].range` from the
+  -- `#offset!` directive, which newer Neovim no longer fills, so
+  -- MoltenExportOutput crashed on any cell containing a comment (and nothing
+  -- was written to the .ipynb). Same behaviour, but reads the range from the
+  -- node itself. Pre-seeding package.loaded makes molten's `require` use it.
+  package.loaded["remove_comments"] = {
+    remove_comments = function(str, lang)
+      local ok, parser = pcall(vim.treesitter.get_string_parser, str, lang)
+      if not ok then
+        return str
+      end
+      local root = parser:parse()[1]:root()
+      local qok, query = pcall(vim.treesitter.query.parse, lang, "(comment) @c")
+      if not qok then
+        return str
+      end
+      local lines = vim.split(str, "\n")
+      for _, node in query:iter_captures(root, str) do
+        local row, col = node:range()
+        lines[row + 1] = string.sub(lines[row + 1], 1, col)
+      end
+      lines = vim.tbl_filter(function(line)
+        return line ~= ""
+      end, lines)
+      return table.concat(lines, "\n")
+    end,
+  }
   local group = vim.api.nvim_create_augroup("UserNotebookMolten", { clear = true })
   -- Outputs produced here go back into the .ipynb after jupytext wrote it.
   -- Only when a kernel is attached; ~0.5 s on large notebooks.
