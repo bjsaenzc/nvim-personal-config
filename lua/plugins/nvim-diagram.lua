@@ -25,8 +25,7 @@ local viewer_options = {
 		background = "transparent",
 		theme = "neutral",
 		scale = 4,
-		width = 2400,
-		height = 1800,
+		cli_args = { "--size", "2400" },
 	},
 	d2 = {
 		theme_id = 0, -- Neutral Default
@@ -62,8 +61,7 @@ return {
 				-- Produces a sufficiently large source image; image.nvim then fits it
 				-- to the configured terminal-window bounds.
 				scale = 2,
-				width = 1600,
-				height = 1200,
+				cli_args = { "--size", "1600" },
 			},
 			d2 = {
 				theme_id = 200, -- Dark Mauve
@@ -131,7 +129,10 @@ return {
 					if vim.fn.filereadable(result.file_path) == 1 then
 						vim.ui.open(result.file_path)
 					else
-						vim.notify("High-quality " .. viewer_labels[renderer_id] .. " PNG was not created", vim.log.levels.ERROR)
+						vim.notify(
+							"High-quality " .. viewer_labels[renderer_id] .. " PNG was not created",
+							vim.log.levels.ERROR
+						)
 					end
 				end
 
