@@ -1,5 +1,10 @@
 return {
   "mistweaverco/kulala.nvim",
+  -- Pinned to v5.3.4, the last release before the "kulala-core" rewrite
+  -- (31e95b2, 2026-05-20). Later versions download a separate core binary and,
+  -- from 2026-09-29, require a license token. v5.3.4 only needs curl.
+  -- Don't run :Lazy update expecting this to move: change the commit on purpose.
+  commit = "6656c9d332735ca6a27725e0fb45a1715c4372d9",
   ft = { "http", "rest" },
   init = function()
     vim.g.kulala_disable_default_mappings = true
