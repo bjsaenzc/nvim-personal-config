@@ -2,7 +2,7 @@
 --- explorer -- in an external macOS application.
 ---
 --- Usage (init.lua):
----     require("user.external").setup()
+---     require("openexternal").setup()
 ---
 --- Provides:
 ---     :OpenIn code|skim|preview|default|finder
@@ -391,6 +391,28 @@ function M.setup(opts)
 		desc = "External viewer keymaps for PDF/image buffers",
 		callback = attach_viewers,
 	})
+
+	-- Because the plugin lazy-loads on VeryLazy, attach viewer keymaps to any
+	-- matching buffer that was already opened from the command line.
+	local ft_set = {}
+	for _, ft in ipairs(filetypes) do
+		ft_set[ft] = true
+	end
+	local viewer_exts = {}
+	for _, pat in ipairs(M.config.viewer_patterns) do
+		local ext = pat:match("^%*%.(.+)$")
+		if ext then
+			viewer_exts[ext:lower()] = true
+		end
+	end
+	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+		if vim.api.nvim_buf_is_loaded(buf) then
+			local ext = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":e"):lower()
+			if ft_set[vim.bo[buf].filetype] or viewer_exts[ext] then
+				attach_viewers({ buf = buf })
+			end
+		end
+	end
 end
 
 return M

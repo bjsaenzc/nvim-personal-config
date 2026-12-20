@@ -6,14 +6,15 @@
 -- interrupt, gh panels) after the timeoutlen pause.
 -- ─────────────────────────────────────────────────────────────────────────────
 vim.api.nvim_create_autocmd("TermOpen", {
+  group = vim.api.nvim_create_augroup("UserTerminalKeymaps", { clear = true }),
   pattern = "*",
   callback = function()
     local opts = { buffer = 0, noremap = true, silent = true }
     vim.keymap.set("t", "<Esc><Esc>", [[<C-\><C-n>]], opts)
-    vim.keymap.set("t", "<C-h>", [[<C-\><C-n><C-w>h]], opts)
-    vim.keymap.set("t", "<C-j>", [[<C-\><C-n><C-w>j]], opts)
-    vim.keymap.set("t", "<C-k>", [[<C-\><C-n><C-w>k]], opts)
-    vim.keymap.set("t", "<C-l>", [[<C-\><C-n><C-w>l]], opts)
+    vim.keymap.set("t", "<C-h>", [[<C-\><C-n><cmd>TmuxNavigateLeft<cr>]], opts)
+    vim.keymap.set("t", "<C-j>", [[<C-\><C-n><cmd>TmuxNavigateDown<cr>]], opts)
+    vim.keymap.set("t", "<C-k>", [[<C-\><C-n><cmd>TmuxNavigateUp<cr>]], opts)
+    vim.keymap.set("t", "<C-l>", [[<C-\><C-n><cmd>TmuxNavigateRight<cr>]], opts)
   end,
 })
 

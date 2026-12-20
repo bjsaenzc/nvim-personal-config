@@ -28,9 +28,11 @@ local ensure_installed = {
   'toml',
   'regex',
   'c',
+  'cpp',
   'java',
   'rust',
   'ron',
+  'xml',
 }
 
 return {

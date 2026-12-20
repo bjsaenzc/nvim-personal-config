@@ -55,21 +55,30 @@ return {
     },
   },
   -- Link highlights to standard groups so any colorscheme applies (P2-12;
-  -- previously a hardcoded tokyonight-flavored palette)
+  -- previously a hardcoded tokyonight-flavored palette). Re-applied on
+  -- ColorScheme so switching themes at runtime preserves the links.
   config = function(_, opts)
-    -- Graph parts
-    vim.api.nvim_set_hl(0, 'GitGraphHash',       { link = 'Comment' })
-    vim.api.nvim_set_hl(0, 'GitGraphTimestamp',  { link = 'Comment' })
-    vim.api.nvim_set_hl(0, 'GitGraphAuthor',     { link = 'Normal' })
-    vim.api.nvim_set_hl(0, 'GitGraphBranchName', { link = 'Title' })
-    vim.api.nvim_set_hl(0, 'GitGraphBranchTag',  { link = 'Constant' })
+    local function set_highlights()
+      -- Graph parts
+      vim.api.nvim_set_hl(0, 'GitGraphHash',       { link = 'Comment' })
+      vim.api.nvim_set_hl(0, 'GitGraphTimestamp',  { link = 'Comment' })
+      vim.api.nvim_set_hl(0, 'GitGraphAuthor',     { link = 'Normal' })
+      vim.api.nvim_set_hl(0, 'GitGraphBranchName', { link = 'Title' })
+      vim.api.nvim_set_hl(0, 'GitGraphBranchTag',  { link = 'Constant' })
 
-    -- Graph lines (Branch1, Branch2, etc.)
-    vim.api.nvim_set_hl(0, 'GitGraphBranch1', { link = 'Function' })
-    vim.api.nvim_set_hl(0, 'GitGraphBranch2', { link = 'String' })
-    vim.api.nvim_set_hl(0, 'GitGraphBranch3', { link = 'Keyword' })
-    vim.api.nvim_set_hl(0, 'GitGraphBranch4', { link = 'DiagnosticError' })
-    vim.api.nvim_set_hl(0, 'GitGraphBranch5', { link = 'DiagnosticWarn' })
+      -- Graph lines (Branch1, Branch2, etc.)
+      vim.api.nvim_set_hl(0, 'GitGraphBranch1', { link = 'Function' })
+      vim.api.nvim_set_hl(0, 'GitGraphBranch2', { link = 'String' })
+      vim.api.nvim_set_hl(0, 'GitGraphBranch3', { link = 'Keyword' })
+      vim.api.nvim_set_hl(0, 'GitGraphBranch4', { link = 'DiagnosticError' })
+      vim.api.nvim_set_hl(0, 'GitGraphBranch5', { link = 'DiagnosticWarn' })
+    end
+
+    set_highlights()
+    vim.api.nvim_create_autocmd('ColorScheme', {
+      group = vim.api.nvim_create_augroup('UserGitGraphHighlights', { clear = true }),
+      callback = set_highlights,
+    })
 
     require('gitgraph').setup(opts)
   end,

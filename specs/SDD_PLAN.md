@@ -495,15 +495,15 @@ Baseline (V1, V2)
 | `P1-07` | `REQ-07` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
 | `P1-08` | `REQ-08` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
 | `P1-09` | `REQ-09` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
-| `P2-01` | `REQ-10` | `[ ]` | | | |
-| `P2-02` | `REQ-11` | `[ ]` | | | |
-| `P2-03` | `REQ-12` | `[ ]` | | | |
-| `P2-04` | `REQ-13` | `[ ]` | | | |
-| `P2-05` | `REQ-14` | `[ ]` | | | |
-| `P2-06` | `REQ-15` | `[ ]` | | | |
-| `P2-07` | `REQ-16` | `[ ]` | | | |
-| `P2-08` | `REQ-17` | `[ ]` | | | |
-| `P2-09` | `REQ-18` | `[ ]` | | | |
+| `P2-01` | `REQ-10` | `[x]` | 69.3 ms | 15/68 | _pending owner commit_ |
+| `P2-02` | `REQ-11` | `[x]` | 69.3 ms | 15/68 | _pending owner commit_ |
+| `P2-03` | `REQ-12` | `[x]` | 69.3 ms | 15/68 | _pending owner commit_ |
+| `P2-04` | `REQ-13` | `[x]` | 69.3 ms | 15/68 | _pending owner commit_ |
+| `P2-05` | `REQ-14` | `[x]` | 69.3 ms | 15/68 | _pending owner commit_ |
+| `P2-06` | `REQ-15` | `[x]` | 69.3 ms | 15/68 | _pending owner commit_ |
+| `P2-07` | `REQ-16` | `[x]` | 69.3 ms | 15/68 | _pending owner commit_ |
+| `P2-08` | `REQ-17` | `[x]` | 69.3 ms | 15/68 | _pending owner commit_ |
+| `P2-09` | `REQ-18` | `[x]` | 69.3 ms | 15/68 | _pending owner commit_ |
 | `P3-01` | `REQ-19` | `[ ]` | | | |
 | `P3-02` | `REQ-20` | `[ ]` | | | |
 | `P3-03` | `REQ-21` | `[ ]` | | | |

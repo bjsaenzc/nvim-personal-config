@@ -1,7 +1,7 @@
 return {
 	dir = vim.fn.stdpath("config") .. "/lua/myPlugins/openexternal",
 	name = "openexternal",
-	lazy = false,
+	event = "VeryLazy",
 	config = function()
 		require("openexternal").setup()
 	end,
