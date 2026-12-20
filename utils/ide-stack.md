@@ -9,7 +9,7 @@ macOS or Linux machine. Plugins, LSP servers, formatters and debuggers are
 Shell setup (zsh, Oh My Zsh, Powerlevel10k, fonts) is in [`shell.md`](shell.md).
 
 Versions below were read from the reference machine (macOS, Apple Silicon) on
-2026-12-08. "Pinned" means the config depends on that exact behaviour; the rest
+2026-12-20. "Pinned" means the config depends on that exact behaviour; the rest
 only needs a recent release.
 
 > Linux commands target Debian/Ubuntu (`apt`). They were **not** run on a Linux
@@ -22,32 +22,33 @@ only needs a recent release.
 
 | Tool                    | Reference version                  | Needed by                                                          | Pinned?                                   |
 | ----------------------- | ---------------------------------- | ------------------------------------------------------------------ | ----------------------------------------- |
-| Neovim                  | 0.12.0-dev (nightly, `g3afe0c6740`) | the config itself (`vim.lsp.config()`, treesitter `main`)          | ≥ 0.11 required; molten export fix assumes 0.12 |
-| git                     | 2.55.0                             | lazy.nvim, fugitive, diffview, gitsigns                            | no                                        |
+| Neovim                  | 0.12.0-dev (`g3afe0c6740`)         | the config itself (`vim.lsp.config()`, treesitter `main`)          | ≥ 0.11 required; molten export fix assumes 0.12 |
+| git                     | 2.56.1                             | lazy.nvim, fugitive, diffview, gitsigns                            | no                                        |
 | git-split-diffs         | 2.3.0                              | `core.pager` for side-by-side terminal diffs                       | no                                        |
-| lazygit                 | 0.60.0                             | Snacks lazygit (`<leader>gG`)                                      | no                                        |
-| gh                      | 2.92.0                             | Snacks GitHub pickers                                              | no                                        |
-| ripgrep                 | 15.1.0                             | Telescope `live_grep`, grug-far                                    | no                                        |
-| fd                      | 10.3.0                             | pickers / file search                                              | no                                        |
+| lazygit                 | 0.68.0                             | Snacks lazygit (`<leader>gG`)                                      | no                                        |
+| gh                      | 2.108.0                            | Snacks GitHub pickers                                              | no                                        |
+| ripgrep                 | 16.0.0                             | Telescope `live_grep`, grug-far                                    | no                                        |
+| fd                      | 10.5.2                             | pickers / file search                                              | no                                        |
 | jq                      | 1.7.1                              | aiswarm launcher                                                   | no                                        |
-| tmux                    | 3.6a                               | pane navigation, image passthrough, aiswarm                        | ≥ 3.3                                     |
-| tree-sitter CLI         | 0.25.10                            | nvim-treesitter `main` branch (compiles parsers)                   | ≥ 0.25                                    |
-| Lua                     | 5.4.8                              | local scripting / luarocks                                         | no                                        |
-| ImageMagick             | 7.1.2-8                            | image.nvim (`magick`)                                              | v7 CLI                                    |
+| tmux                    | 3.8a                               | pane navigation, image passthrough, aiswarm                        | ≥ 3.3                                     |
+| tree-sitter CLI         | 0.27.3                             | nvim-treesitter `main` branch (compiles parsers)                   | ≥ 0.25                                    |
+| make / cmake            | GNU Make 3.81 / cmake 4.5.2        | `telescope-fzf-native.nvim`, native builds                         | no                                        |
+| Lua                     | 5.5.1 (Neovim embeds LuaJIT 2.1)   | local scripting / luarocks (Neovim plugins run on LuaJIT / Lua 5.1 ABI) | no                                   |
+| ImageMagick             | 7.1.2-38                           | image.nvim (`magick`, built under Lua 5.1 via `hererocks`)         | v7 CLI                                    |
 | nvm                     | 0.40.3                             | manages node                                                       | no                                        |
 | node                    | v26.14.0                           | markdown-preview, package-info, js-debug-adapter, Mason servers, mmdc | no                                     |
 | npm                     | 11.21.3                            | npm globals below                                                  | no                                        |
 | mermaid-cli (`mmdc`)    | 12.2.0                             | diagram.nvim Mermaid rendering                                     | **≥ 12**: config passes `--size`, which older `mmdc` rejects |
-| D2 (`d2`)               | 0.9.0                              | diagram.nvim D2 rendering                                          | no                                        |
-| uv                      | 0.12.18                            | provider venv (`utils/jupyter/bootstrap-provider.sh`)              | no                                        |
-| Python (provider venv)  | 3.12 (venv); system is 3.14.0      | molten-nvim, jupytext                                              | venv Python 3.12 via `NVIM_PY_VERSION`    |
+| D2 (`d2`)               | 0.12.0                             | diagram.nvim D2 rendering                                          | no                                        |
+| uv                      | 0.14.0                             | provider venv (`utils/jupyter/bootstrap-provider.sh`)              | no                                        |
+| Python (provider venv)  | 3.12.13 (venv); system is 3.15.3   | molten-nvim, jupytext (isolated venv protects Neovim from system Python upgrades) | venv Python 3.12 via `NVIM_PY_VERSION` |
 | rustup / cargo / rustc  | 1.29.0 / 1.94.0 / 1.94.0           | rustaceanvim, rust-analyzer                                        | needs `clippy`, `rustfmt`, `rust-analyzer` |
 | Go                      | 1.26.1                             | gopls, delve                                                       | no                                        |
 | Java (JDK)              | 17+ (**not installed** on the reference machine) | jdtls                                                 | ≥ 17                                      |
-| latexmk                 | 4.86a (TeX Live / MacTeX)          | VimTeX                                                             | no                                        |
-| clang-format            | from Homebrew `clang-format`       | C/C++ formatting (also available via Mason)                        | no                                        |
-| GNU coreutils           | Homebrew `coreutils`               | `timeout` for legacy aiswarm v2 boards (macOS only)                | no                                        |
-| Claude Code CLI         | 2.1.339                            | sidekick.nvim, aiswarm provider                                    | no                                        |
+| latexmk                 | 4.87 (`pdfTeX 1.40.29`, TeX Live 2026 / Homebrew) | VimTeX                                              | no                                        |
+| clang-format            | 23.1.8 (Homebrew `clang-format`)   | C/C++ formatting (also available via Mason)                        | no                                        |
+| GNU coreutils           | 9.12 (Homebrew `coreutils`)        | `gtimeout` / `timeout` for legacy aiswarm v2 boards (macOS only)   | no                                        |
+| Claude Code CLI         | 2.1.353                            | sidekick.nvim, aiswarm provider                                    | no                                        |
 | Codex CLI               | 0.172.0                            | aiswarm provider                                                   | no                                        |
 | Ghostty                 | any recent                         | terminal (kitty graphics for image.nvim)                           | no                                        |
 | Skim                    | any recent (_macOS only_)          | VimTeX forward search, `openexternal`                              | no                                        |

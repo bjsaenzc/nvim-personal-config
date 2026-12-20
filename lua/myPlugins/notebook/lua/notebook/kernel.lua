@@ -60,10 +60,18 @@ function M.pick(cb)
   end)
 end
 
---- True when molten has a kernel attached to the current buffer.
-function M.initialized()
+--- True when molten has a kernel attached to `buf` (or the current buffer).
+function M.initialized(buf)
   local ok, status = pcall(require, "molten.status")
-  return ok and status.initialized() == "Molten"
+  if not ok then
+    return false
+  end
+  if buf and vim.api.nvim_buf_is_valid(buf) then
+    return vim.api.nvim_buf_call(buf, function()
+      return status.initialized() == "Molten"
+    end)
+  end
+  return status.initialized() == "Molten"
 end
 
 --- <leader>ki: choose a kernel and initialise it for this buffer.
@@ -149,7 +157,7 @@ function M.auto_init(buf)
   if vim.g.notebook_auto_init == false or vim.g.notebook_auto_init == 0 then
     return
   end
-  if not vim.api.nvim_buf_is_valid(buf) or M.initialized() then
+  if not vim.api.nvim_buf_is_valid(buf) or M.initialized(buf) then
     return
   end
   local wanted = ipynb_kernel_name(buf)
@@ -167,10 +175,11 @@ function M.auto_init(buf)
         local timer = vim.uv.new_timer()
         timer:start(300, 300, vim.schedule_wrap(function()
           tries = tries + 1
-          if M.initialized() or tries > 50 then
+          local ready = vim.api.nvim_buf_is_valid(buf) and M.initialized(buf)
+          if ready or tries > 50 or not vim.api.nvim_buf_is_valid(buf) then
             timer:stop()
             timer:close()
-            if M.initialized() and vim.api.nvim_buf_is_valid(buf) then
+            if ready then
               vim.api.nvim_buf_call(buf, function() pcall(vim.cmd, "MoltenImportOutput") end)
             end
           end

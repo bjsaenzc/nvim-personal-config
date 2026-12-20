@@ -97,11 +97,11 @@ map("<F10>", dap.step_over, "DAP: Step Over")
 map("<F11>", dap.step_into, "DAP: Step Into")
 map("<F12>", dap.step_out,  "DAP: Step Out")
 
--- Breakpoints
-map("<leader>b",  dap.toggle_breakpoint, "DAP: Toggle Breakpoint")
-map("<leader>B",  function() dap.set_breakpoint(vim.fn.input("Condition: "))       end, "DAP: Conditional Breakpoint")
-map("<leader>bl", function() dap.set_breakpoint(nil, nil, vim.fn.input("Log: "))   end, "DAP: Log Point")
-map("<leader>br", dap.clear_breakpoints,  "DAP: Clear all Breakpoints")
+-- Breakpoints (all under <leader>d* so <leader>b* stays strictly for buffers)
+map("<leader>db", dap.toggle_breakpoint, "DAP: Toggle Breakpoint")
+map("<leader>dB", function() dap.set_breakpoint(vim.fn.input("Condition: "))     end, "DAP: Conditional Breakpoint")
+map("<leader>dL", function() dap.set_breakpoint(nil, nil, vim.fn.input("Log: ")) end, "DAP: Log Point")
+map("<leader>dC", dap.clear_breakpoints, "DAP: Clear all Breakpoints")
 
 -- Session control
 map("<leader>dr", dap.repl.open,  "DAP: Open REPL")
@@ -125,64 +125,35 @@ require("config.dap.go")
 require("config.dap.c")
 require("config.dap.js")
 
+-- Adapter aliases so .vscode/launch.json entries using standard VS Code type
+-- names resolve directly to our configured adapters.
+dap.adapters.debugpy = dap.adapters.python
+dap.adapters.lldb    = dap.adapters.codelldb
+dap.adapters.node    = dap.adapters["pwa-node"]
+dap.adapters.chrome  = dap.adapters["pwa-chrome"]
+
+-- If Telescope loaded before DAP, register the dap extension now.
+if package.loaded["telescope"] then
+  pcall(require("telescope").load_extension, "dap")
+end
+
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 6. VS Code launch.json integration
 --
--- Reads .vscode/launch.json from the project root and merges its configs into
--- dap.configurations — so teams that already have launch.json don't need to
--- duplicate anything in Lua.
---
--- Must run AFTER adapters are registered (steps 5 above), otherwise
--- load_launchjs cannot resolve the type names and silently drops entries.
---
--- type_to_filetypes maps the VS Code "type" field → nvim-dap filetype key:
---
---   VS Code type   │  nvim-dap key   │  Notes
---   ───────────────┼─────────────────┼──────────────────────────────────────
---   "python"       │  python         │  standard Python adapter
---   "debugpy"      │  python         │  used by some VS Code Python extensions
---   "go"           │  go             │  standard Go / Delve adapter
---   "lldb"/"codelldb" │ c, cpp, rust │  codelldb adapter (config.dap.c)
---   "node"/"pwa-node" │ js/ts fts    │  vscode-js-debug (config.dap.js)
---   "chrome"/"pwa-chrome" │ js/ts fts │  vscode-js-debug browser debugging
+-- Modern nvim-dap reads .vscode/launch.json on demand during dap.continue()
+-- (via dap.ext.vscode.getconfigs()), so configuring type_to_filetypes once
+-- avoids reload loops and never duplicates entries across :cd calls.
 -- ─────────────────────────────────────────────────────────────────────────────
 local vscode_ext = require("dap.ext.vscode")
-
---- Load (or reload) .vscode/launch.json from cwd.
---- Wrapped in pcall so a missing or malformed file is a warning, not a crash.
-local function load_vscode_launch()
-  local js_fts = { "javascript", "typescript", "javascriptreact", "typescriptreact" }
-  local ok, err = pcall(vscode_ext.load_launchjs, nil, {
-    python       = { "python" },
-    debugpy      = { "python" },
-    go           = { "go" },
-    lldb         = { "c", "cpp", "rust" },
-    codelldb     = { "c", "cpp", "rust" },
-    node         = js_fts,
-    ["pwa-node"] = js_fts,
-    chrome       = js_fts,
-    ["pwa-chrome"] = js_fts,
-  })
-  if not ok then
-    -- Only warn when the file exists but failed to parse; skip when absent.
-    local launch_path = vim.fn.getcwd() .. "/.vscode/launch.json"
-    if vim.fn.filereadable(launch_path) == 1 then
-      vim.notify(
-        "DAP: failed to load .vscode/launch.json\n" .. tostring(err),
-        vim.log.levels.WARN,
-        { title = "nvim-dap" }
-      )
-    end
-  end
-end
-
--- Run once on startup for the initial working directory.
-load_vscode_launch()
-
--- Re-run whenever you :cd into a different project root so the configs always
--- reflect the current project's launch.json.
-vim.api.nvim_create_autocmd("DirChanged", {
-  group    = vim.api.nvim_create_augroup("DapVscodeLaunch", { clear = true }),
-  callback = load_vscode_launch,
-  desc     = "Reload .vscode/launch.json on directory change",
+local js_fts = { "javascript", "typescript", "javascriptreact", "typescriptreact" }
+vscode_ext.type_to_filetypes = vim.tbl_extend("force", vscode_ext.type_to_filetypes or {}, {
+  python         = { "python" },
+  debugpy        = { "python" },
+  go             = { "go" },
+  lldb           = { "c", "cpp", "rust" },
+  codelldb       = { "c", "cpp", "rust" },
+  node           = js_fts,
+  ["pwa-node"]   = js_fts,
+  chrome         = js_fts,
+  ["pwa-chrome"] = js_fts,
 })

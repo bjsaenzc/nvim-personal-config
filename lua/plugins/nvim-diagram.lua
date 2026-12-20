@@ -141,12 +141,23 @@ return {
 					return
 				end
 
+				local tries = 0
+				local max_tries = 300 -- 30 seconds at 100 ms interval
 				local timer = (vim.uv or vim.loop).new_timer()
 				timer:start(
 					0,
 					100,
 					vim.schedule_wrap(function()
+						tries = tries + 1
 						if vim.fn.jobwait({ result.job_id }, 0)[1] == -1 then
+							if tries >= max_tries then
+								timer:stop()
+								timer:close()
+								vim.notify(
+									"Timed out waiting for " .. viewer_labels[renderer_id] .. " PNG render",
+									vim.log.levels.WARN
+								)
+							end
 							return
 						end
 						timer:stop()
