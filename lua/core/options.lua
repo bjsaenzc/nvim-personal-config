@@ -47,9 +47,6 @@ opt.termguicolors = true
 -- vim.api.nvim_set_hl(0, "NormalFloat", { bg = "none" })
 opt.signcolumn = "yes"
 opt.showmode = false
-vim.diagnostic.config {
-  float = { border = "rounded" }, -- add border to diagnostic popups
-}
 
 -- Backspace
 opt.backspace = "indent,eol,start"

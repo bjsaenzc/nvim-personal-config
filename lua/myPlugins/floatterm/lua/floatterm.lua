@@ -11,6 +11,7 @@ M.defaults = {
 	border = "rounded",
 	title = "Terminal",
 	keymap = "<leader>te",
+	term_keymap = "<M-t>",
 }
 
 M.config = {}
@@ -21,6 +22,16 @@ local state = {
 	buf = -1,
 	win = -1,
 }
+
+-- —— Helpers ——
+
+local function is_alive_terminal(buf)
+	if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].buftype ~= "terminal" then
+		return false
+	end
+	local chan = vim.bo[buf].channel
+	return chan and chan > 0 and vim.fn.jobwait({ chan }, 0)[1] == -1
+end
 
 -- —— Core ——
 
@@ -49,21 +60,27 @@ local function create_window(buf)
 	return { buf = b, win = win }
 end
 
--- Toggle the floating terminal open/closed
--- The terminal session in preserved between toggles
+-- Toggle the floating terminal open/closed.
+-- The shell session persists between toggles and restarts cleanly after exit.
 function M.toggle()
 	if vim.api.nvim_win_is_valid(state.win) then
-		-- Window is visible -> hide it (session staus alive in the buffer)
+		-- Window is visible -> hide it (session stays alive in the buffer)
 		vim.api.nvim_win_hide(state.win)
 		state.win = -1
 	else
-		-- Window is hidden -> reopen ir (reuses buffer so the shell session presists)
+		-- Drop exited terminal buffers so reopening starts a fresh shell
+		if vim.api.nvim_buf_is_valid(state.buf) and not is_alive_terminal(state.buf) then
+			pcall(vim.api.nvim_buf_delete, state.buf, { force = true })
+			state.buf = -1
+		end
+
+		-- Window is hidden -> reopen it (reuses live buffer so the shell session persists)
 		local result = create_window(state.buf)
 		state.buf = result.buf
 		state.win = result.win
 
-		-- Start a terminal only if the buffer is not already a terminal
-		if vim.bo[state.buf].buftype ~= "terminal" then
+		-- Start a terminal only if the buffer is not already a live terminal
+		if not is_alive_terminal(state.buf) then
 			vim.cmd.terminal()
 		end
 
@@ -80,8 +97,18 @@ function M.setup(opts)
 		desc = "Toggle a floating terminal",
 	})
 
+	-- Normal mode only for leader keymap: binding <Space>* in terminal mode
+	-- adds a timeoutlen pause to every spacebar press in every terminal.
 	if M.config.keymap then
-		vim.keymap.set({ "n", "t" }, M.config.keymap, M.toggle, {
+		vim.keymap.set("n", M.config.keymap, M.toggle, {
+			silent = true,
+			desc = "Toggle a floating terminal",
+		})
+	end
+
+	-- Non-leader chord works from both normal and terminal modes without lag.
+	if M.config.term_keymap then
+		vim.keymap.set({ "n", "t" }, M.config.term_keymap, M.toggle, {
 			silent = true,
 			desc = "Toggle a floating terminal",
 		})

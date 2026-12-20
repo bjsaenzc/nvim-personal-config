@@ -12,14 +12,21 @@ keymap.set("n", "<leader>bd", ":bd<CR>", { desc = "Close buffer (fails if unsave
 keymap.set("n", "<leader>bD", ":bd!<CR>", { desc = "Close buffer, discard changes" })
 keymap.set("n", "<leader>ba", ":%bd<CR>", { desc = "Close all buffers (fails if unsaved)" })
 keymap.set("n", "<leader>bA", ":%bd!<CR>", { desc = "Close all buffers, discard changes" })
--- Close all buffers but current
+-- Close all buffers but current (keeps unlisted and modified buffers safe)
 vim.keymap.set("n", "<leader>bo", function()
   local current = vim.api.nvim_get_current_buf()
+  local skipped = 0
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    -- check if buffer is valid and not the current one
-    if vim.api.nvim_buf_is_valid(buf) and buf ~= current then
-      vim.api.nvim_buf_delete(buf, {})
+    if vim.api.nvim_buf_is_valid(buf) and buf ~= current and vim.bo[buf].buflisted then
+      if vim.bo[buf].modified then
+        skipped = skipped + 1
+      else
+        pcall(vim.api.nvim_buf_delete, buf, {})
+      end
     end
+  end
+  if skipped > 0 then
+    vim.notify(string.format("Kept %d modified buffer(s) open", skipped), vim.log.levels.INFO)
   end
 end, { desc = "Close all buffers but current" })
 -- Close all but current (keep splits)
@@ -33,10 +40,11 @@ keymap.set("n", "<leader>bt", "<C-w>T", { desc = "Open buffer in new tab" })
 -- Takes current tab and moves it as a split buffer into another tab
 keymap.set("n", "<leader>ts", function()
   local bufnr = vim.api.nvim_get_current_buf()
+  local current_tab = vim.fn.tabpagenr()
   local total_tabs = vim.fn.tabpagenr("$")
 
   if total_tabs < 2 then
-    print("Only one tab open")
+    vim.notify("Only one tab open", vim.log.levels.INFO)
     return
   end
 
@@ -49,13 +57,20 @@ keymap.set("n", "<leader>ts", function()
   end
 
   local target = tonumber(vim.fn.input("Move to tab number: "))
-  if not target or target < 1 or target > total_tabs then
-    print("\nInvalid number")
+  if not target or target % 1 ~= 0 or target < 1 or target > total_tabs then
+    vim.notify("Invalid tab number", vim.log.levels.WARN)
+    return
+  end
+
+  if target == current_tab then
+    vim.notify("Already in tab " .. target, vim.log.levels.INFO)
     return
   end
 
   vim.cmd("tabclose")
   -- After closing, adjust target index if it was after current tab
+  local dest = target > current_tab and (target - 1) or target
+  vim.cmd("tabnext " .. dest)
   vim.cmd("vsplit")
   vim.api.nvim_set_current_buf(bufnr)
 end, { desc = "Move current tab into another tab as split" })
@@ -91,10 +106,10 @@ keymap.set("n", "<leader>qp", ":cprev<CR>", { desc = "Quickfix: previous item" }
 keymap.set("n", "<leader>ql", ":clast<CR>", { desc = "Quickfix: last item" })
 keymap.set("n", "<leader>qc", ":cclose<CR>", { desc = "Quickfix: close list" })
 
--- Nvim-tree
-keymap.set("n", "<leader>ee", ":NvimTreeToggle<CR>:NvimTreeResize 60<CR>", { desc = "Toggle file explorer" })
-keymap.set("n", "<leader>er", ":NvimTreeFocus<CR>:NvimTreeResize 60<CR>", { desc = "Focus file explorer" })
-keymap.set("n", "<leader>ef", ":NvimTreeFindFile<CR>:NvimTreeResize 60<CR>", { desc = "Find current file in explorer" })
+-- Nvim-tree (view width 60 lives in lua/plugins/nvim-tree.lua opts)
+keymap.set("n", "<leader>ee", "<cmd>NvimTreeToggle<cr>", { desc = "Toggle file explorer" })
+keymap.set("n", "<leader>er", "<cmd>NvimTreeFocus<cr>", { desc = "Focus file explorer" })
+keymap.set("n", "<leader>ef", "<cmd>NvimTreeFindFile<cr>", { desc = "Find current file in explorer" })
 
 -- Telescope keymaps live in lua/plugins/telescope-nvim.lua (`keys` table, lazy-loads the plugin)
 
@@ -103,23 +118,6 @@ keymap.set("n", "<leader>gb", function() require("gitsigns").toggle_current_line
   { desc = "Toggle current-line git blame" })
 
 -- Harpoon keymaps live in lua/plugins/harpoon.lua (`keys` table, lazy-loads the plugin)
-
--- Kulala REST Client
-vim.keymap.set("n", "<leader>Rs", "<cmd>lua require('kulala').run()<cr>", { desc = "Send the request", silent = true }) -- Run the current request
-vim.keymap.set("n", "<leader>Ra", "<cmd>lua require('kulala').run_all()<cr>",
-  { desc = "Send all requests", silent = true })                                                                        -- Run all requests in the file
-vim.keymap.set("n", "<leader>Re", "<cmd>lua require('kulala').set_selected_env()<cr>",
-  { desc = "Select environment", silent = true })                                                                       -- Select environment
-vim.keymap.set("n", "<leader>Rt", "<cmd>lua require('kulala').toggle_view()<cr>",
-  { desc = "Toggle headers/body", silent = true })                                                                      -- Toggle between showing body/headers
-vim.keymap.set("n", "<leader>Rp", "<cmd>lua require('kulala').jump_prev()<cr>",
-  { desc = "Jump to previous request", silent = true })                                                                 -- Jump to the previous request
-vim.keymap.set("n", "<leader>Rn", "<cmd>lua require('kulala').jump_next()<cr>",
-  { desc = "Jump to next request", silent = true })                                                                     -- Jump to the next request
-vim.keymap.set("n", "<leader>Rc", "<cmd>lua require('kulala').copy()<cr>", { desc = "Copy as cURL", silent = true })    -- Copy the current request as a cURL command to clipboard
-vim.keymap.set("n", "<leader>Rb", "<cmd>lua require('kulala').scratchpad()<cr>",
-  { desc = "Open scratchpad", silent = true })                                                                          -- Open the scratchpad
-vim.keymap.set("n", "<leader>Rq", "<cmd>lua require('kulala').close()<cr>", { desc = "Close window", silent = true })   -- Close the Kulala window
 
 -- LSP keymaps live in lua/core/autocmds.lua (LspAttach autocmd, buffer-local)
 

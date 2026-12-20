@@ -3,7 +3,8 @@ return {
 	"neovim/nvim-lspconfig",
 	dependencies = {
 		{ "saghen/blink.cmp" },
-		{ "williamboman/mason-lspconfig.nvim" },
+		{ "mason-org/mason.nvim" },
+		{ "mason-org/mason-lspconfig.nvim" },
 		{ "j-hui/fidget.nvim", opts = {} },
 		{
 			"folke/lazydev.nvim",
@@ -15,8 +16,6 @@ return {
 		},
 	},
 	config = function()
-		require("mason").setup()
-
 		local lsp_capabilities = require("blink.cmp").get_lsp_capabilities()
 
 		-- Rounded borders for all LSP/diagnostic floats (replaces the old
@@ -118,6 +117,7 @@ return {
 
 		-- Organize imports + format on save (Go)
 		vim.api.nvim_create_autocmd("BufWritePre", {
+			group = vim.api.nvim_create_augroup("UserGoFormatOnSave", { clear = true }),
 			pattern = "*.go",
 			callback = function()
 				local client = vim.lsp.get_clients({ bufnr = 0, name = "gopls" })[1]
@@ -190,7 +190,9 @@ return {
 		})
 
 		-- Run eslint --fix on save (robust, doesn't depend on the EslintFixAll command).
+		-- Note: runs on BufWritePre alongside conform.nvim (Prettier).
 		vim.api.nvim_create_autocmd("BufWritePre", {
+			group = vim.api.nvim_create_augroup("UserEslintFixOnSave", { clear = true }),
 			pattern = { "*.ts", "*.tsx", "*.js", "*.jsx", "*.cjs", "*.mjs" },
 			callback = function()
 				local client = vim.lsp.get_clients({ bufnr = 0, name = "eslint" })[1]
@@ -241,8 +243,8 @@ return {
 			filetypes = { "tex", "plaintex", "bib" }, -- , 'markdown' },
 			settings = {
 				ltex = {
-					language = "en-US",
-					"es",
+					-- "auto" detects English and Spanish automatically; pin "en-US" or "es" to lock one language.
+					language = "auto",
 				},
 			},
 		})
