@@ -18,10 +18,7 @@ return {
         python_tests = "Using @pytest_rules create a minimal set of tests for {this}",
         module_docstring = "Generate module, class, and method docstrings for {this}",
         update_changelog = "Update @CHANGELOG.md file with implemented changes, namely:",
-        pr_documentation = "Create a markdown PR documentation file in LATIN AMERICAN SPANISH, comparing changes with respect to `develop` git branch. The file must include at least following sections: ## **¿Qué implementa este PR*?? --> Main changes this pull request implements ## **¿Cómo probarlo? --> Include minimal `curls` with case test scenarios",
-        custom = function(ctx)
-          return "Current file: " .. ctx.buf .. " at line " .. ctx.row
-        end,
+        pr_documentation = "Create a markdown PR documentation file in LATIN AMERICAN SPANISH, comparing changes with respect to `develop` git branch. The file must include at least following sections: ## **¿Qué implementa este PR?** --> Main changes this pull request implements ## **¿Cómo probarlo?** --> Include minimal `curls` with case test scenarios",
       },
     },
   },

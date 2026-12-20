@@ -15,8 +15,8 @@ return {
 		explorer = { enabled = false },
 		indent = { enabled = true }, -- sole indent-guide provider (indent-blankline removed, P2-03)
 		input = { enabled = true },
-		-- telescope is the primary picker/vim.ui.select; explicit Snacks.picker.* calls
-		-- (gh keys below) still work with the module disabled (P2-03)
+		-- Enabled: powers vim.ui.select, the GitHub pickers (<leader>gh*), and
+		-- aiswarm pickers, while telescope stays the primary file/grep finder (<leader>f*).
 		picker = { enabled = true },
 		notifier = { enabled = true },
 		quickfile = { enabled = true },
