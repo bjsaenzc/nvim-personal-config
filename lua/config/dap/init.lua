@@ -125,6 +125,11 @@ require("config.dap.go")
 require("config.dap.c")
 require("config.dap.js")
 
+-- If Telescope loaded before DAP, register the dap extension now.
+if package.loaded["telescope"] then
+  pcall(require("telescope").load_extension, "dap")
+end
+
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 6. VS Code launch.json integration
 --

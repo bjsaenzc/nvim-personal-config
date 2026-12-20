@@ -8,7 +8,7 @@ Work covered by this setup:
 - **Frontend**: JavaScript, TypeScript, React (JSX/TSX), HTML/CSS — including Chrome/Node debugging
 - **Documentation**: Markdown (rendered in-buffer, browser preview, markdownlint) and LaTeX (VimTeX + Skim, texlab + LTeX+ LSP, latexindent)
 - **Jupyter notebooks**: `.ipynb` opened as markdown (jupytext), cells executed on a Jupyter kernel with inline outputs and images (molten-nvim), LSP inside cells (quarto-nvim + otter.nvim), tied together by the local **notebook** plugin — see [Jupyter Notebooks](#jupyter-notebooks)
-- **Extras**: REST client (Kulala), test runner (neotest), sessions (persistence), project-wide search & replace (grug-far), Git tooling (gitsigns, fugitive, diffview, gitgraph, snacks gh/lazygit), AI CLI integration (sidekick.nvim), multi-agent task orchestration (local **aiswarm** plugin: tmux-backed worker agents driven from a persistent Neovim workspace), open-in-external-app (local openexternal plugin)
+- **Extras**: test runner (neotest), sessions (persistence), project-wide search & replace (grug-far), Git tooling (gitsigns, fugitive, diffview, gitgraph, snacks gh/lazygit), AI CLI integration (sidekick.nvim), multi-agent task orchestration (local **aiswarm** plugin: tmux-backed worker agents driven from a persistent Neovim workspace), open-in-external-app (local openexternal plugin)
 
 Leader key: **`<Space>`**. Local leader: **`,`** (used by VimTeX). Press `<Space>` and pause — **which-key** shows every group.
 
@@ -229,7 +229,6 @@ Language configs: **Python** (debugpy; Flask, FastAPI/uvicorn, current file, ven
 | `image.nvim`                                                     | Inline images, **kitty graphics backend** (Ghostty; needs tmux `allow-passthrough on`). `ft = markdown`. Images scale to the window (`max_width/height_window_percentage = 90`) instead of fixed cell limits.                                                                                                                                                                                     |
 | `diagram.nvim`                                                   | Mermaid and D2 diagrams in Markdown via image.nvim, **rendered on demand**: in-buffer auto-render is disabled (`events.render_buffer = {}`; renders clear on `BufLeave`), and `<leader>KK` opens the diagram under the cursor **in a new tab**. Mermaid renderer: dark theme, transparent background, `--size 1600` (longest side, before the 2× scale). D2 renderer: Dark Mauve theme (200), scale 1.                                    |
 | `package-info.nvim` (+ `nui.nvim`)                               | Inline dependency versions in `package.json`. `<leader>Ns` show, `<leader>Nu` update, `<leader>Nd` delete, `<leader>Ni` install, `<leader>Nc` change version.                                                                                                                                                                                                                                     |
-| `kulala.nvim`                                                    | REST client for `.http`/`.rest` files. Default maps disabled; custom `<leader>R…` set. **Pinned to v5.3.4** (`6656c9d`): later releases need the separate kulala-core binary and a license token.                                                                                                                                                                                                                                                                                                            |
 | `jupytext.nvim` (goerz)                                          | Opens `.ipynb` as a **markdown** buffer (`jupytext --to md`) and writes it back with `--update`, so outputs, execution counts and metadata in the `.ipynb` survive saves. Not lazy-loaded (owns `BufReadCmd *.ipynb`). Uses the provider venv's `jupytext`.                                                                                                                                       |
 | `molten-nvim`                                                    | Runs cells on a Jupyter kernel (pynvim remote plugin; `build = :UpdateRemotePlugins`). Outputs inline as virtual lines under the cell, images via image.nvim, float via `<leader>ko`. Loads on the `User NotebookOpen` event or in python buffers. **No `cmd` trigger on purpose** (it would delete the manifest's `:MoltenInit`).                                                                    |
 | `quarto-nvim` + `otter.nvim`                                     | LSP inside code cells: otter mirrors each ```` ```python ```` fence into a hidden buffer, attaches basedpyright + ruff there and proxies completion/hover/diagnostics/goto back. Also the cell runner behind `<leader>kr/ka/kA`. quarto CLI not required.                                                                                                                                             |
@@ -353,15 +352,6 @@ For LaTeX/Markdown/Typst-style sources, `<leader>os`/`<leader>op` open the **com
 | `<leader>ghi/ghI/ghp/ghP`                                 | Snacks GitHub issues / PRs (open / all)                  |
 | `:Git …`                                                  | Fugitive                                                 |
 
-### REST client (Kulala, in `.http` / `.rest` files)
-
-| Key                                        | Action                                        |
-| ------------------------------------------ | --------------------------------------------- |
-| `<leader>Rs` / `<leader>Ra`                | Send current request / all requests           |
-| `<leader>Re` / `<leader>Rt`                | Select environment / toggle headers-body view |
-| `<leader>Rp` / `<leader>Rn`                | Jump to prev / next request                   |
-| `<leader>Rc` / `<leader>Rb` / `<leader>Rq` | Copy as cURL / scratchpad / close             |
-
 ### Markdown (markdown buffers)
 
 | Key          | Action                                                                                                                      |
@@ -475,8 +465,9 @@ The prefix is **`Ctrl-b`**. Press it, release it, then press the binding key:
 - `Ctrl-b |` / `Ctrl-b -` split panes; `Ctrl-b c` creates a window, all in the current directory.
 - `<C-h/j/k/l>` moves between tmux panes and Neovim splits using the config's built-in tmux bindings and the Neovim `vim-tmux-navigator` plugin.
 - `Ctrl-b s` opens the session/window tree; `Ctrl-b S` creates or attaches to a named session; `Ctrl-b g` prompts for an existing session to switch to.
-- `Ctrl-b H` prompts for a source pane (for example, `work:1.1`) and moves it into the current window as a side-by-side split. This overrides the earlier left-resize binding; `Ctrl-b J/K/L` still resize down/up/right by 5.
-- `Ctrl-b h` prompts for a window to link into the current session, keeping it shared with the source session. The current command has a missing quote; see [cross-session panes and windows](utils/tmux/README.md#cross-session-panes-and-windows) for the correction and examples.
+- `Ctrl-b H/J/K/L` resize panes left/down/up/right by 5 (repeatable).
+- `Ctrl-b b` prompts for a source pane (for example, `work:1.1`) and moves it into the current window as a side-by-side split.
+- `Ctrl-b h` prompts for a window to link into the current session, keeping it shared with the source session.
 - The bottom status bar shows the session name and time, with `*` after the active window's name.
 
 Terminal settings are explicit in the file:
@@ -486,7 +477,7 @@ Terminal settings are explicit in the file:
 - `allow-passthrough on` lets image.nvim's kitty graphics reach Ghostty for inline images and Mermaid/D2 diagrams; `visual-activity off` disables visual activity messages.
 - `set-clipboard on` enables OSC 52 clipboard integration; `mouse on` enables mouse interaction; `history-limit 50000` sets scrollback capacity.
 
-The file declares TPM and `vim-tmux-navigator` plugins but does **not** initialize TPM. The built-in `<C-h/j/k/l>` tmux bindings work without TPM; follow the [optional TPM setup](utils/tmux/README.md#optional-tpm-setup) to activate plugin management.
+The built-in `<C-h/j/k/l>` tmux bindings work without TPM; follow the [optional TPM setup](utils/tmux/README.md#optional-tpm-setup) if you want plugin management.
 
 **Ghostty** (`~/Library/Application Support/com.mitchellh.ghostty/config`):
 
@@ -663,7 +654,6 @@ This affects only Neovim's spelling highlights and `z=` suggestions. `ltex_plus`
 - **LSP keymaps only exist where a server is attached** (LspAttach autocmd) — in a plain scratch buffer, `<leader>gd` does nothing rather than erroring.
 - **Two pickers coexist**: telescope owns `<leader>f*` and `vim.ui.select`; `Snacks.picker` (enabled) powers the `<leader>gh*` GitHub keys and aiswarm's pickers (`:AISwarm pick`, `:AISwarm results`).
 - **gitgraph deliberately avoids `--all`** to keep Claude Code worktree/stash refs out of the graph.
-- **Kulala default mappings are disabled**; only the custom `<leader>R…` set exists.
 - **openexternal is macOS-only** (`open`/`open -a`) and its Skim/Preview maps (`<leader>os`/`<leader>op`) are **buffer-local** — they only exist in PDF/image buffers, PDF-producing filetypes, and explorer buffers. `<leader>oc`/`<leader>oo`/`<leader>of` are global. Cursor-position opening in VS Code requires the `code` shell command (Cmd+Shift+P → "Install 'code' command in PATH").
 - **Prefix conventions**: `<leader>h*` harpoon vs `<leader>H*` git hunks (aiswarm lives under `<leader>A*`); `<leader>n*` tests vs `<leader>N*` package.json — capitals disambiguate deliberately.
 - **VimTeX owns tex highlighting**: the treesitter FileType autocmd returns early for `latex`/`bibtex`. If LaTeX highlighting ever looks broken, check that no stray `latex.so` parser is being picked up (`:lua =vim.api.nvim_get_runtime_file('parser/latex*', true)` should be empty) — see the migration section below.

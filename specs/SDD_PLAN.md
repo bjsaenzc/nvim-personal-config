@@ -485,16 +485,16 @@ Baseline (V1, V2)
 
 | Step | Req ID | Status | Startup (V1) | Plugins (V2) | Owner Commit |
 | --- | --- | --- | --- | --- | --- |
-| Baseline | — | `[ ]` | _TBD_ | _TBD_ | — |
-| `P1-01` | `REQ-01` | `[ ]` | | | |
-| `P1-02` | `REQ-02` | `[ ]` | | | |
-| `P1-03` | `REQ-03` | `[ ]` | | | |
-| `P1-04` | `REQ-04` | `[ ]` | | | |
-| `P1-05` | `REQ-05` | `[ ]` | | | |
-| `P1-06` | `REQ-06` | `[ ]` | | | |
-| `P1-07` | `REQ-07` | `[ ]` | | | |
-| `P1-08` | `REQ-08` | `[ ]` | | | |
-| `P1-09` | `REQ-09` | `[ ]` | | | |
+| Baseline | — | `[x]` | 151.1 ms | 17/70 | — |
+| `P1-01` | `REQ-01` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
+| `P1-02` | `REQ-02` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
+| `P1-03` | `REQ-03` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
+| `P1-04` | `REQ-04` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
+| `P1-05` | `REQ-05` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
+| `P1-06` | `REQ-06` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
+| `P1-07` | `REQ-07` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
+| `P1-08` | `REQ-08` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
+| `P1-09` | `REQ-09` | `[x]` | 70.4 ms | 16/69 | _pending owner commit_ |
 | `P2-01` | `REQ-10` | `[ ]` | | | |
 | `P2-02` | `REQ-11` | `[ ]` | | | |
 | `P2-03` | `REQ-12` | `[ ]` | | | |

@@ -23,7 +23,6 @@ return {
       { "<leader>n", group = "Tests (neotest)" },
       { "<leader>N", group = "npm (package.json)" },
       { "<leader>q", group = "Quickfix / Sessions" },
-      { "<leader>R", group = "REST (kulala)" },
       { "<leader>s", group = "Splits" },
       { "<leader>t", group = "Tabs" },
       { "<leader>x", group = "Trouble" },

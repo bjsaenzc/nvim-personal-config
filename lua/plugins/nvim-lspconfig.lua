@@ -241,8 +241,8 @@ return {
 			filetypes = { "tex", "plaintex", "bib" }, -- , 'markdown' },
 			settings = {
 				ltex = {
-					language = "en-US",
-					"es",
+					-- "auto" detects English and Spanish automatically; pin "en-US" or "es" to lock one language.
+					language = "auto",
 				},
 			},
 		})
