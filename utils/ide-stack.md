@@ -38,7 +38,7 @@ only needs a recent release.
 | nvm                     | 0.40.3                             | manages node                                                       | no                                        |
 | node                    | v26.14.0                           | markdown-preview, package-info, js-debug-adapter, Mason servers, mmdc | no                                     |
 | npm                     | 11.21.3                            | npm globals below                                                  | no                                        |
-| mermaid-cli (`mmdc`)    | 12.2.0                             | diagram.nvim Mermaid rendering                                     | **≥ 12**: config passes `--size`, which older `mmdc` rejects |
+| mermaid-cli (`mmdc`)    | 12.2.0                             | diagram.nvim Mermaid rendering                                     | no (renders at natural vector size via `-c` `useMaxWidth: false` and `-s 2`/`-s 4`) |
 | D2 (`d2`)               | 0.12.0                             | diagram.nvim D2 rendering                                          | no                                        |
 | uv                      | 0.14.0                             | provider venv (`utils/jupyter/bootstrap-provider.sh`)              | no                                        |
 | Python (provider venv)  | 3.12.13 (venv); system is 3.15.3   | molten-nvim, jupytext (isolated venv protects Neovim from system Python upgrades) | venv Python 3.12 via `NVIM_PY_VERSION` |
@@ -165,7 +165,7 @@ Check:
 
 ```sh
 mmdc --version            # 12.2.0
-mmdc -i in.mmd -o out.png --size 1600   # must succeed; `--size` needs mmdc >= 12
+mmdc -i in.mmd -o out.png -s 2   # natural vector size at 2x scale (`--size` is omitted because it overwrites svg.style.maxWidth)
 git-split-diffs --help | head -1
 ```
 
