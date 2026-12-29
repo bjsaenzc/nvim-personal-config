@@ -22,7 +22,7 @@ only needs a recent release.
 
 | Tool                    | Reference version                  | Needed by                                                          | Pinned?                                   |
 | ----------------------- | ---------------------------------- | ------------------------------------------------------------------ | ----------------------------------------- |
-| Neovim                  | 0.12.0-dev (`g3afe0c6740`)         | the config itself (`vim.lsp.config()`, treesitter `main`)          | ≥ 0.11 required; molten export fix assumes 0.12 |
+| Neovim                  | 0.12.0-dev (`g3afe0c6740`)         | the config itself (`codecompanion.nvim` v20+, `vim.lsp.config()`, treesitter `main`) | ≥ 0.12 required (`codecompanion.nvim` v20+ and molten export fix) |
 | git                     | 2.56.1                             | lazy.nvim, fugitive, diffview, gitsigns                            | no                                        |
 | git-split-diffs         | 2.3.0                              | `core.pager` for side-by-side terminal diffs                       | no                                        |
 | lazygit                 | 0.68.0                             | Snacks lazygit (`<leader>gG`)                                      | no                                        |
@@ -50,6 +50,8 @@ only needs a recent release.
 | GNU coreutils           | 9.12 (Homebrew `coreutils`)        | `gtimeout` / `timeout` for legacy aiswarm v2 boards (macOS only)   | no                                        |
 | Claude Code CLI         | 2.1.353                            | sidekick.nvim, aiswarm provider                                    | no                                        |
 | Codex CLI               | 0.172.0                            | aiswarm provider                                                   | no                                        |
+| Ollama (optional)       | any recent                         | `codecompanion.nvim` local HTTP models (`127.0.0.1:11434`)         | no (use tool-calling models for `<leader>Ci`) |
+| ACP CLI bridges (opt.)  | any recent                         | `codecompanion.nvim` ACP agents (`claude-agent-acp`, `codex-acp`, `gemini --experimental-acp`) | no                     |
 | Ghostty                 | any recent                         | terminal (kitty graphics for image.nvim)                           | no                                        |
 | Skim                    | any recent (_macOS only_)          | VimTeX forward search, `openexternal`                              | no                                        |
 | Nerd Font               | JetBrainsMono Nerd Font Mono       | icons and diagnostic signs                                         | no                                        |
@@ -91,9 +93,10 @@ rustup component add clippy rustfmt rust-analyzer
 # --- Java (only needed for jdtls) --------------------------------------------
 brew install --cask temurin@21    # any JDK >= 17
 
-# --- Claude Code / Codex CLIs (see their own docs for the current installer) -
+# --- Claude Code / Codex CLIs & optional CodeCompanion local/ACP backends -----
 # claude  -> ~/.local/bin/claude
 # codex   -> ~/.local/bin/codex
+# brew install ollama   # optional local LLM daemon for CodeCompanion `ollama` adapter
 ```
 
 ---
@@ -153,6 +156,9 @@ Neovim starts (that is how `mmdc` is found).
 
 ```sh
 npm install -g @mermaid-js/mermaid-cli@12.2.0 git-split-diffs@2.3.0
+
+# Optional: ACP agent bridges for codecompanion.nvim (`claude_code`, `codex`, `gemini_cli`)
+npm install -g @zed-industries/claude-agent-acp @zed-industries/codex-acp @google/gemini-cli
 ```
 
 `mmdc` downloads a headless Chromium through Puppeteer on first install. On

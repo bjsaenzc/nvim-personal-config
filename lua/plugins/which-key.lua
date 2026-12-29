@@ -9,6 +9,7 @@ return {
       { "<leader>A", group = "AI swarm" },
       { "<leader>b", group = "Buffers" },
       { "<leader>c", group = "Diff / Trouble symbols" },
+      { "<leader>C", group = "AI (CodeCompanion)" },
       { "<leader>d", group = "Debug (DAP)" },
       { "<leader>e", group = "Explorer" },
       { "<leader>f", group = "Find (telescope)" },

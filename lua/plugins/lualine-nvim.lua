@@ -1,4 +1,24 @@
 -- Status line
+local cc_status = { active = 0, adapter = nil, frame = 1 }
+local cc_frames = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
+
+vim.api.nvim_create_autocmd("User", {
+  group = vim.api.nvim_create_augroup("UserCodeCompanionStatus", { clear = true }),
+  pattern = { "CodeCompanionRequestStarted", "CodeCompanionRequestFinished" },
+  callback = function(ev)
+    if ev.match == "CodeCompanionRequestStarted" then
+      cc_status.active = cc_status.active + 1
+      local adapter = ev.data and ev.data.adapter
+      cc_status.adapter = adapter and (adapter.formatted_name or adapter.name) or "AI"
+    else
+      cc_status.active = math.max(0, cc_status.active - 1)
+      if cc_status.active == 0 then
+        cc_status.adapter = nil
+      end
+    end
+  end,
+})
+
 return {
   -- https://github.com/nvim-lualine/lualine.nvim
   'nvim-lualine/lualine.nvim',
@@ -24,6 +44,17 @@ return {
           end,
           cond = function() return package.loaded["aiswarm"] ~= nil end,
           on_click = function() if package.loaded["aiswarm"] then require("aiswarm").open() end end,
+        },
+        {
+          -- CodeCompanion active request spinner: driven strictly by passive User
+          -- autocmds and package.loaded so redraws never force-load codecompanion.
+          function()
+            cc_status.frame = (cc_status.frame % #cc_frames) + 1
+            return string.format("󰚩 %s %s", cc_status.adapter or "AI", cc_frames[cc_status.frame])
+          end,
+          cond = function()
+            return package.loaded["codecompanion"] ~= nil and cc_status.active > 0
+          end,
         },
         "encoding", "fileformat", "filetype",
       },

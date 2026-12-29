@@ -33,6 +33,7 @@ local ensure_installed = {
   'rust',
   'ron',
   'xml',
+  'diff',
 }
 
 return {
@@ -68,8 +69,10 @@ return {
         -- (vim.treesitter.language.add returns nil/false otherwise).
         if vim.treesitter.language.add(lang) then
           vim.treesitter.start(args.buf, lang)
-          -- Treesitter-driven indentation (replaces indent = { enable = true })
-          vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          if vim.bo[args.buf].buftype == '' and args.match ~= 'codecompanion' then
+            -- Treesitter-driven indentation (replaces indent = { enable = true })
+            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
         end
       end,
     })

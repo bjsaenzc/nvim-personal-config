@@ -42,6 +42,17 @@ return {
     -- elsewhere in your config, without redefining it, due to `opts_extend`
     sources = {
       default = { 'lsp', 'path', 'snippets', 'buffer' },
+      per_filetype = {
+        codecompanion = { 'codecompanion' },
+      },
+      providers = {
+        codecompanion = {
+          name = 'CodeCompanion',
+          module = 'codecompanion.providers.completion.blink',
+          enabled = true,
+          score_offset = 100,
+        },
+      },
     },
   },
   opts_extend = { 'sources.default' },

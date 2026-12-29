@@ -1,10 +1,11 @@
 return {
   'MeanderingProgrammer/render-markdown.nvim',
-  ft = 'markdown',
+  ft = { 'markdown', 'codecompanion' },
   dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },   -- if you prefer nvim-web-devicons
   ---@module 'render-markdown'
   ---@type render.md.UserConfig
   opts = {
+    file_types = { 'markdown', 'codecompanion' },
     heading = {
       -- Turn on / off heading icon & background rendering
       enabled = true,
@@ -55,7 +56,7 @@ return {
     {
       '<leader>mm',
       function() require('render-markdown').buf_toggle() end,
-      ft = 'markdown',
+      ft = { 'markdown', 'codecompanion' },
       desc = 'Toggle markdown rendering (buffer)',
     },
     {
