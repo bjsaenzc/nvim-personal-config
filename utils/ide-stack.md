@@ -30,7 +30,7 @@ only needs a recent release.
 | ripgrep                 | 16.0.0                             | Telescope `live_grep`, grug-far                                    | no                                        |
 | fd                      | 10.5.2                             | pickers / file search                                              | no                                        |
 | jq                      | 1.7.1                              | aiswarm launcher                                                   | no                                        |
-| tmux                    | 3.8a                               | pane navigation, image passthrough, aiswarm                        | ≥ 3.3                                     |
+| tmux                    | 3.8a                               | pane navigation, image passthrough (`allow-passthrough all`), aiswarm | ≥ 3.4                                     |
 | tree-sitter CLI         | 0.27.3                             | nvim-treesitter `main` branch (compiles parsers)                   | ≥ 0.25                                    |
 | make / cmake            | GNU Make 3.81 / cmake 4.5.2        | `telescope-fzf-native.nvim`, native builds                         | no                                        |
 | Lua                     | 5.5.1 (Neovim embeds LuaJIT 2.1)   | local scripting / luarocks (Neovim plugins run on LuaJIT / Lua 5.1 ABI) | no                                   |
