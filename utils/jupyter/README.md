@@ -237,6 +237,6 @@ foo.ipynb ──jupytext --to md──▶ markdown buffer (name foo.ipynb, vim.b
 | Outputs vanish after `:w`                                       | Only outputs produced while a kernel is attached are exported. Start the kernel first, or keep the ones already in the file (they are preserved). |
 | `No cell matching cell at line N` on save                       | The cell's text in the buffer differs from the file. Save once more; if it persists, `<leader>kd` the output and re-run the cell.           |
 | "file has been changed since reading it" on `:w`                | The `.ipynb` was modified outside Neovim (or by an old export). Answer `y` once; the mtime is refreshed after every export.                 |
-| Images do not render                                            | Needs tmux `allow-passthrough on` (in `utils/tmux/tmux.conf`) and Ghostty; open an image in a markdown file to check image.nvim itself.     |
+| Images do not render                                            | Needs tmux `allow-passthrough all` (in `utils/tmux/tmux.conf`) and Ghostty; open an image in a markdown file to check image.nvim itself.    |
 | Prettier reformatted my markdown cells                          | Should not happen (`vim.b.notebook` guard). Check `:lua =vim.b.notebook` is `true` in the buffer; the file must end in `.ipynb`.            |
 | Saves feel slow                                                 | Writes are synchronous (~0.3 s, jupytext CLI). Disable export on save if the export is the slow part on large notebooks.                     |

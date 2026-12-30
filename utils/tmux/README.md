@@ -7,7 +7,7 @@ end-to-end.
 
 ## Requirements
 
-- tmux ≥ 3.3 (3.5+ recommended for `extended-keys`)
+- tmux ≥ 3.4 (3.5+ recommended for `extended-keys`)
 - Ghostty (any recent release)
 - Neovim with the `christoomey/vim-tmux-navigator` plugin (for seamless
   `Ctrl-h/j/k/l` between Neovim splits and tmux panes)
@@ -176,7 +176,8 @@ work directly. Press `Ctrl-b`, release it, then press the next key.
 | `default-terminal tmux-256color` + `terminal-features RGB` | 24-bit color inside tmux                                                   |
 | `Smulx` / `Setulc` overrides                               | Colored undercurls for LSP diagnostics                                     |
 | `escape-time 0`                                            | No lag after pressing `Esc` in Neovim                                      |
-| `allow-passthrough on`                                     | Pass kitty graphics through to Ghostty for image.nvim and Mermaid/D2 diagrams |
+| `allow-passthrough all`                                    | Pass kitty graphics and delete (`a=d`) frames through to Ghostty even on pane/window hide |
+| `set-hook -g ... clear-ghostty-images.sh`                  | Purge visible Ghostty Kitty placements via `#{client_tty}` on window/session/split/zoom/kill transitions |
 | `visual-activity off`                                      | Disable visual activity messages                                           |
 | `history-limit 50000`                                      | Keep 50,000 lines of scrollback                                            |
 | `focus-events on`                                          | Neovim's `autoread` and focus autocmds fire correctly                      |
